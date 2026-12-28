@@ -1,0 +1,789 @@
+\documentclass[11pt,a4paper]{article}
+
+% =====================================================================
+%   PAKETLER (Önce paketler yüklenmelidir)
+% =====================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,left=2.7cm,right=2.7cm,top=2.8cm,bottom=2.8cm,headsep=12pt,headheight=14pt]{geometry}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+\IfFileExists{lmodern.sty}{\usepackage{microtype}}{\usepackage[expansion=false]{microtype}}
+
+\usepackage{etoolbox}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+\usepackage{csquotes}
+\usepackage{setspace}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,babel}
+\usepackage{pgfgantt}
+\usepackage{needspace}
+
+\usepackage[turkish,english]{babel}
+
+% =====================================================================
+%   KONTROL BAYRAĞI / CONTROL FLAG
+% =====================================================================
+%   DİL VE DERS BAYRAĞI:
+%     1 = Türkçe kapak / üst bilgi / başlıklar ve BLM3010 -- Bilgisayar Projesi
+%     0 = İngilizce kapak / üst bilgi / başlıklar ve BLM9000 -- Bitirme Çalışması
+%    Aşağıdaki DILBAYRAGI{1} kısmını dersinize göre 0 ya da 1 olarak derse göre seçiniz
+% -------------------------------------------------------------
+\def\DILBAYRAGI{1}
+
+\newtoggle{TURKCE}
+\newtoggle{BLMUC}
+
+\ifnum\DILBAYRAGI=1
+  \toggletrue{TURKCE}
+  \toggletrue{BLMUC}
+  \selectlanguage{turkish}
+\else
+  \togglefalse{TURKCE}
+  \togglefalse{BLMUC}
+  \selectlanguage{english}
+\fi
+
+% --- Dil bayrağına göre İçindekiler / Şekil / Tablo başlıkları ---
+\iftoggle{TURKCE}{
+  \renewcommand{\contentsname}{İçindekiler}
+  \renewcommand{\listfigurename}{Şekiller}
+  \renewcommand{\listtablename}{Tablolar}
+  \renewcommand{\figurename}{Şekil}
+  \renewcommand{\tablename}{Tablo}
+}{
+  \renewcommand{\contentsname}{Contents}
+  \renewcommand{\listfigurename}{List of Figures}
+  \renewcommand{\listtablename}{List of Tables}
+  \renewcommand{\figurename}{Figure}
+  \renewcommand{\tablename}{Table}
+}
+
+% =====================================================================
+%   RENK PALETİ
+% =====================================================================
+\definecolor{anacolor}{RGB}{0,0,0}
+\definecolor{vurgucolor}{RGB}{0,0,0}
+\definecolor{acikgri}{RGB}{245,245,245}
+\definecolor{kodgri}{RGB}{250,250,250}
+\definecolor{cizgi}{RGB}{0,0,0}
+
+% =====================================================================
+%   BAŞLIK BİÇİMLERİ
+% =====================================================================
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{anacolor}}
+  {\thesection}{0.6em}{}
+  [\vspace{-2pt}{\color{cizgi}\titlerule[1.1pt]}]
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{anacolor!85!black}}
+  {\thesubsection}{0.6em}{}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{vurgucolor}}
+  {\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{22pt}{12pt}
+\titlespacing*{\subsection}{0pt}{14pt}{8pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{6pt}
+
+% =====================================================================
+%   ÜST / ALT BİLGİ (HEADER / FOOTER)
+% =====================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\fancyhead[L]{\small\color{gray}\projebasligikisa}
+\fancyhead[R]{\small\color{gray}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{gray}\thepage}
+
+\fancypagestyle{ilksayfa}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\color{gray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.3pt}
+}
+
+% =====================================================================
+%   KOD BLOKLARI (listings)
+% =====================================================================
+\lstdefinestyle{kodstil}{
+  backgroundcolor=\color{kodgri},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{anacolor}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{vurgucolor},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{cizgi},
+  framesep=6pt,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b
+}
+\lstset{style=kodstil}
+
+% =====================================================================
+%   BİLGİ KUTUSU
+% =====================================================================
+\newtcolorbox{bilgikutu}[1][]{
+  colback=acikgri, colframe=anacolor,
+  boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\color{white}, colbacktitle=anacolor,
+  #1
+}
+
+% =====================================================================
+%   KAPAK SAYFASI METİNLERİ / COVER PAGE TEXT
+% =====================================================================
+\newcommand{\txtUniversite}{\iftoggle{TURKCE}{YILDIZ TEKNİK ÜNİVERSİTESİ}{YILDIZ TECHNICAL UNIVERSITY}}
+\newcommand{\txtFakulte}{\iftoggle{TURKCE}{ELEKTRİK-ELEKTRONİK FAKÜLTESİ}{Faculty of Electrical and Electronics}}
+\newcommand{\txtBolum}{\iftoggle{TURKCE}{Bilgisayar Mühendisliği Bölümü}{Department of Computer Engineering}}
+
+\newcommand{\txtRaporTuru}{%
+  \iftoggle{BLMUC}{%
+    \iftoggle{TURKCE}{BLM3010 -- Bilgisayar Projesi}{BLM3010 -- Computer Project}%
+  }{%
+    \iftoggle{TURKCE}{BLM9000 -- Bitirme Çalışması}{BLM9000 -- Graduation Thesis}%
+  }%
+}
+
+\newcommand{\txtOgrenciNo}{\iftoggle{TURKCE}{Öğrenci No}{Student ID}}
+\newcommand{\txtDanismanEt}{\iftoggle{TURKCE}{Danışman}{Advisor}}
+\newcommand{\txtAyYil}{\iftoggle{TURKCE}{Aralık 2026}{December 2026}}
+
+% =====================================================================
+
+% Türkçe babel "=" kısaltmasını kapat (tikz/enumitem anahtarları için)
+\AtBeginDocument{\shorthandoff{=}}
+% =====================================================================
+%   BAŞLIK / YAZAR BİLGİLERİ
+% =====================================================================
+\newcommand{\projebasligikisa}{\txtRaporTuru}
+
+% =====================================================================
+%   BELGE BAŞLANGICI
+% =====================================================================
+\begin{document}
+
+\pagenumbering{gobble}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.5cm}
+
+\resizebox{4.2cm}{!}{\includegraphics{assets/logo.png}}\\[0.8cm]
+
+{\large \txtUniversite}\\[2pt]
+{\large \txtFakulte}\\[2pt]
+{\large \txtBolum}\\[1.3cm]
+
+{\color{anacolor}\rule{0.85\linewidth}{1.4pt}}\\[14pt]
+{\LARGE\bfseries\color{anacolor} CarryGen: Değişken Yükler Altında\\[4pt] İnsansı Robot Yürüyüşünde\\[4pt] Genelleme Analizi}\\[12pt]
+{\large\color{vurgucolor} CarryGen: Generalization Analysis of Humanoid Locomotion\\ under Varying Payloads}\\[12pt]
+{\color{anacolor}\rule{0.85\linewidth}{1.4pt}}\\[1.0cm]
+
+{\Large \txtRaporTuru}\\[4pt]
+{\large Ara Rapor 2}\\[1.2cm]
+
+\begin{tabular}{c}
+\large \textbf{Kamil Berk ARI} \\
+\small \txtOgrenciNo: 23011022
+\end{tabular}\\[1.0cm]
+
+\begin{tabular}{c}
+\large \textbf{\txtDanismanEt} \\
+Dr. Öğr. Üyesi Furkan ÇAKMAK
+\end{tabular}
+
+\vfill
+
+{\normalsize \txtAyYil}\\[0.6cm]
+
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+% ---------------- İÇİNDEKİLER ----------------
+\selectlanguage{turkish}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\markboth{Şekil ve Tablo Listesi}{Şekil ve Tablo Listesi}
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =====================================================================
+%   BÖLÜM-1: GİRİŞ
+% =====================================================================
+\newpage
+\section*{Özet}
+\addcontentsline{toc}{section}{Özet}
+% TASLAK
+Bu çalışmada, Unitree G1 insansı robotunun gövdesine bağlı bir kutuyu taşırken yürümesini sağlayan pekiştirmeli öğrenme politikalarının eğitimde görülmeyen yüklere genellemesi incelenmiştir. Politikalar, mjlab ve MuJoCo Warp simülasyonunda PPO algoritmasıyla, yalnızca eğitimde örneklenen yük dağılımı değiştirilerek dört stratejiyle eğitilmiştir: yüksüz, sabit 5~kg, dar (3--7~kg) ve geniş (0--10~kg) aralık. Her strateji iki tohumla eğitilmiş ve politikalar 0--14~kg yük, ağırlık merkezi kayması, rastgele itme ve zemin sürtünmesi koşullarında, koşul başına 100 robotla (sürtünmede 50) sınanmıştır. Eğitim yük aralığı genişledikçe aralık dışı yüklere genellemenin arttığı görülmüştür: 14~kg'da hayatta kalma oranı geniş stratejide \%100, dar stratejide yaklaşık \%70, sabit ve yüksüz stratejilerde \%0 bulunmuştur. Yüksüz politikanın kritik yük eşiği 1,5--3,8~kg, sabit politikanınki 10,9--12,2~kg olarak ölçülmüştür. Yükle eğitilen politikaların yerinde dönemediği, zemin sürtünmesi eğitim aralığının altına indiğinde ise stratejiler arasında tutarlı bir üstünlük bulunmadığı gözlenmiştir. Çalışma simülasyonla, 3000 eğitim iterasyonuyla ve iki tohumla sınırlıdır.
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+% TASLAK
+This study examines how reinforcement learning walking policies for a Unitree G1 humanoid robot, which carries a box attached to its torso, generalize to payloads not seen in training. The policies were trained with PPO in the mjlab and MuJoCo Warp simulator using four strategies that differ only in the payload distribution sampled during training: no payload, a fixed 5~kg box, a narrow range (3--7~kg), and a wide range (0--10~kg). Each strategy was trained with two seeds and tested on payloads of 0--14~kg, center-of-mass shifts, random pushes, and ground friction, using 100 robots per condition (50 for friction). Generalization to out-of-range payloads increased with the width of the training range: at 14~kg, the survival rate was 100\% for the wide strategy, about 70\% for the narrow strategy, and 0\% for the fixed and no-payload strategies. The critical load threshold was 1.5--3.8~kg for the no-payload policy and 10.9--12.2~kg for the fixed policy. Policies trained with a payload could not turn in place, and no strategy was consistently more robust when ground friction fell below the training range. The study is limited to simulation, 3000 training iterations, and two seeds.
+
+\section{Giriş}
+\label{sec:giris}
+
+Bu bölümde projenin motivasyonu, amacı, araştırma soruları ve kapsamı tanımlanmakta, ardından ilgili çalışmalar incelenerek projenin literatürdeki konumu ortaya konmaktadır.
+
+\subsection{Amaç ve Kapsam}
+\label{subsec:amac_kapsam}
+
+İnsansı robotlar, insanlar için tasarlanmış ortamlarda ek altyapı gerektirmeden çalışabildikleri için fabrika ve depolarda malzeme taşımaya aday hâle gelmiştir. Bu ortamlarda yükler tek tip değildir: kutuların kütlesi içeriğe göre değişir, içerik dengesiz dağıldığında ise ağırlık merkezi (center of mass, CoM) kutunun geometrik merkezinden kayar. Yük, robotun toplam kütlesini ve kütle dağılımını değiştirdiği için yürüme kontrolcüsünün dengesini doğrudan etkiler~\cite{fu2026loadaware}. Bacaklı robotların yürüme politikaları günümüzde büyük ölçüde simülasyonda pekiştirmeli öğrenme (reinforcement learning, RL) ile eğitilmektedir~\cite{hwangbo2019agile,rudin2022minutes,radosavovic2024humanoid}. Ancak bir RL politikası yalnızca eğitimde gördüğü koşulların dağılımını öğrenir; dağılım dışındaki başarımın ayrıca ölçülmesi gerekir~\cite{packer2018generalization}. Yük taşımada bu soru pratik bir karara dönüşür: Politika hangi yüklerle eğitilmeli ve hiç görmediği bir yükle karşılaştığında ne kadar güvenilirdir?
+
+Bu projenin amacı, kütle ve ağırlık merkezi bakımından değişken yükler altında RL ile eğitilmiş insansı robot yürüme politikalarının başarımını ölçmek ve farklı eğitim stratejilerinin görülmemiş yüklere genellemeye etkisini karşılaştırmaktır. Unitree G1 robotu, gövdesine bağlı bir taşıma kutusuyla düz zeminde hız komutlarıyla yürüyecek ve bu yürüyüşün başarımı farklı yüklerde ölçülecektir. Proje şu araştırma sorularına yanıt aramaktadır:
+
+\begin{enumerate}[label=AS\arabic*., leftmargin=*, itemsep=1pt, topsep=3pt]
+  \item Yüksüz eğitilen bir politikanın başarımı yük arttıkça nasıl değişmektedir ve başarımın \%50'ye düştüğü kritik yük eşiği nerededir?
+  \item Eğitim yük dağılımının genişliği (yüksüz, sabit tek yük, dar aralık, geniş rastgele aralık), görülmüş, aralık içi görülmemiş ve aralık dışı yüklerde başarımı nasıl etkilemektedir?
+  \item Yük çeşitliliğiyle eğitilen politikalar, eğitimde görülmemiş bir zemin sürtünmesine karşı ne ölçüde dayanıklıdır?
+\end{enumerate}
+
+Projenin katkısı yeni bir kontrol yöntemi önermek değil, eğitim yük dağılımı seçiminin genellemeye etkisini kontrollü bir düzenekte sistematik olarak ölçmektir. Tüm politikalar aynı gözlem uzayı, ödül ve eğitim bütçesiyle eğitilecek, yalnızca eğitim yük dağılımı değiştirilecektir. Çalışma simülasyonla sınırlıdır. Yükü elle kavrama modellenmeyecek, kutu gövdeye bağlanacak, kavramanın fiziksel sınırı ise bağlantı kuvvetlerinin sürtünme koni koşuluyla denetlenmesiyle temsil edilecektir. Aktör, propriyoseptif gözlemlere ek olarak gövdenin doğrusal hızını da gözlemler; yük kütlesi ve ağırlık merkezi aktöre verilmez, yalnızca kritiğe verilir.
+
+Raporun geri kalanı şu şekilde düzenlenmiştir: Alt Bölüm~\ref{subsec:literatur}'de ilgili çalışmalar incelenmekte, Bölüm~\ref{sec:analiz_fizibilite}'de sistemin gereksinimleri, performans metrikleri ve yazılım, donanım ve zaman fizibilitesi değerlendirilmekte, Bölüm~\ref{sec:tasarim}'te ise deney düzeneğinin blok diyagramı, kullanılan materyal ve veri ile eğitim ve değerlendirme yöntemleri sunulmaktadır. Deneysel sonuçlar Bölüm~4'te, sonuç ve tartışma Bölüm~5'te sunulmaktadır. % DÜZELTİLDİ
+
+\subsection{Literatür Analizi}
+\label{subsec:literatur}
+
+Bacaklı robotlarda RL ile yürüme, simülasyonda eğitilen politikaların gerçek robota aktarılmasıyla yaygınlaşmıştır~\cite{hwangbo2019agile}. Tek bir grafik işlem birimi (graphics processing unit, GPU) üzerinde binlerce paralel ortamla politikaların dakikalar içinde eğitilebildiği gösterilmiş~\cite{rudin2022minutes}, bu çalışmalarda çoğunlukla yakınsal politika optimizasyonu (proximal policy optimization, PPO) kullanılmıştır~\cite{schulman2017ppo}. İnsansı robotlarda da simülasyonda büyük ölçekli RL ile eğitilen bir politikanın gerçek robota ek ayar yapılmadan aktarılabildiği gösterilmiştir~\cite{radosavovic2024humanoid}.
+
+Simülasyondan gerçeğe aktarımda (simulation-to-reality, sim-to-real) kütle ve sürtünme gibi dinamik parametrelerin rastgeleleştirilmesi yaygın bir yöntemdir~\cite{peng2018dynrand}; ancak Xie vd. rastgeleleştirmenin her zaman gerekli olmadığını ve tek başına dayanıklılık sağlamadığını göstermiştir~\cite{xie2021revisited}. Bu da rastgeleleştirme dağılımının etkisinin ölçülmesi gerektiğine işaret etmektedir. Asimetrik aktör-kritik yapısında kritik ağı eğitimde tam duruma erişirken aktör yalnızca gerçekte elde edilebilecek gözlemleri kullanır~\cite{pinto2018asymmetric}; bu projede de bu yapı benimsenecektir.
+
+RL'de genellemenin ölçülmesi, eğitim ve test koşullarının açıkça ayrılmasını gerektirir. Packer vd. bu amaçla eğitim ve test parametre aralıklarını ayırarak aralık içi (interpolasyon) ve aralık dışı (ekstrapolasyon) başarımı ayrı ölçen bir çerçeve önermiş~\cite{packer2018generalization}, Cobbe vd. eğitim çeşitliliğinin genellemeyi belirgin biçimde etkilediğini göstermiştir~\cite{cobbe2019quantifying}.
+
+Yük altında yürüme son dönemde doğrudan çalışılmaya başlanmıştır (Tablo~\ref{tab:literatur}). Fu vd. durum kestiricili bir RL bacak politikasıyla tam boyutlu bir insansı robotta 55~kg kutu taşımayı göstermiş~\cite{fu2026loadaware}, Wang vd. diferansiyellenebilir simülasyonla yükün kütle dağılımını tanılayarak yöntemi Unitree G1 üzerinde doğrulamıştır~\cite{wang2026halo}. Dört ayaklı robotlarda ise yük özelliklerini propriyosepsiyondan çıkaran~\cite{chang2025dynamicload} ve nominal politikaya uyarlama katmanı ekleyen~\cite{kurva2025mule} yaklaşımlar önerilmiştir. Bu çalışmalar yük belirsizliği için yeni yöntemler önermekte ve başarılarını kendi seçtikleri yük aralıklarında göstermektedir. Bu projede ise interpolasyon/ekstrapolasyon ayrımı~\cite{packer2018generalization} insansı robotla yük taşımaya uygulanarak eğitim yük dağılımının seçimi doğrudan inceleme konusu yapılmaktadır.
+
+\begin{table}[H]
+\centering
+\caption{Yük altında bacaklı robot yürümesi üzerine seçilmiş çalışmalar ve bu projenin konumu.}
+\label{tab:literatur}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+Çalışma & Robot & Yük belirsizliğine yaklaşım & Temel odak \\
+\midrule
+Fu vd.~\cite{fu2026loadaware} & Tam boyutlu insansı & RL bacak politikası ve durum kestirici & Endüstriyel taşıma \\
+Wang vd.~\cite{wang2026halo} & Unitree G1 & Yük kütle dağılımının tanılanması & Ağır yükte sim-to-real \\
+Chang vd.~\cite{chang2025dynamicload} & Dört ayaklı (Go2) & Yük özelliklerinin propriyosepsiyondan çıkarımı & Dinamik yüke uyarlama \\
+Kurva ve Kolathaya~\cite{kurva2025mule} & Dört ayaklı (Go1) & Nominal politikaya uyarlama katmanı & Değişken yük ve arazi \\
+\midrule
+Bu çalışma & Unitree G1 (simülasyon) & Dört eğitim yük dağılımı, aynı ödül ve bütçe & Görülmüş, aralık içi ve aralık dışı yüklerde genelleme \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+%   BÖLÜM-2: SİSTEM ANALİZİ VE FİZİBİLİTE
+% =====================================================================
+\newpage
+\section{Sistem Analizi ve Fizibilite}
+\label{sec:analiz_fizibilite}
+
+Bu bölümde geliştirilecek deney düzeneğinin girdi ve çıktıları, gereksinimleri, performans metrikleri ve deney düzeni tanımlanmakta; ardından projenin yazılım, donanım ve zaman açısından gerçekleştirilebilirliği değerlendirilmektedir.
+
+\subsection{Sistem Analizi}
+\label{subsec:sistem_analizi}
+
+Geliştirilecek sistem bir ürün değil, farklı eğitim stratejilerini aynı koşullarda eğitip değerlendiren bir araştırma düzeneğidir: yük parametreleriyle yapılandırılabilen simülasyon ortamı, RL eğitim modülü ve ortak test kümesini çalıştıran değerlendirme modülü. Sistemin girdi ve çıktıları Tablo~\ref{tab:girdi_cikti}'de verilmiştir. Asimetrik aktör-kritik gereği yük ve zemin bilgileri yalnızca kritik ağına verilecek, aktör bunlara erişmeyecektir.
+
+\begin{table}[H]
+\centering
+\caption{Sistemin temel girdi ve çıktıları.}
+\label{tab:girdi_cikti}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
+\toprule
+Tür & İçerik \\
+\midrule
+Aktör gözlemi & Gövde açısal hızı, gövde çerçevesinde yerçekimi yönü (ataletsel ölçüm birimi, inertial measurement unit, IMU), eklem konum ve hızları, önceki eylem, hız komutu \\
+Kritik ek gözlemi & Yük kütlesi, yük ağırlık merkezi, zemin sürtünme katsayısı, kutu bağlantı kuvveti \\
+Eylem (çıktı) & Bacak ve gövde eklemleri için konum hedefleri (orantısal-türevsel (proportional-derivative, PD) kontrolcüye iletilir) \\
+Deney parametreleri & Yük kütlesi, ağırlık merkezi kayması, zemin sürtünmesi, rastgele tohum \\
+Değerlendirme çıktısı & Metrikler (Tablo~\ref{tab:metrikler}), başarım eğrileri, karşılaştırma tabloları \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Fonksiyonel gereksinimler (functional requirement, FR) ve fonksiyonel olmayan gereksinimler (non-functional requirement, NFR) Tablo~\ref{tab:gereksinimler}'te özetlenmiştir. Fonksiyonel gereksinimler deney düzeneğinin yapması gereken işlemleri, fonksiyonel olmayan gereksinimler ise karşılaştırmanın adil ve tekrarlanabilir olması için uyulması gereken kısıtları tanımlamaktadır.
+
+\begin{table}[H]
+\centering
+\caption{Fonksiyonel ve fonksiyonel olmayan gereksinimler.}
+\label{tab:gereksinimler}
+\footnotesize
+\begin{tabularx}{\linewidth}{p{1.0cm} >{\raggedright\arraybackslash}X}
+\toprule
+No & Gereksinim \\
+\midrule
+FR-1 & Taşıma kutusunun kütlesi ve ağırlık merkezi yapılandırma dosyasından tanımlanabilmelidir. \\
+FR-2 & Robot, hız komutlarıyla düz zeminde yürüyüş bölümlerini düşmeden ve yükü düşürmeden tamamlayabilmelidir. \\
+FR-3 & Dört eğitim stratejisi yalnızca yük dağılımı değiştirilerek yapılandırılabilmelidir. \\
+FR-4 & Bağlantı kuvvetleri sürtünme koni koşuluyla denetlenmeli, ihlal yük düşürme olarak kaydedilmelidir. \\
+FR-5 & Politikalar görülmüş, aralık içi görülmemiş ve aralık dışı yüklerde otomatik test edilebilmelidir. \\
+FR-6 & Eğitimde kullanılmayan, sürtünmesi düşük bir zemin bölgesi test için tanımlanabilmelidir. \\
+FR-7 & Metrikler kaydedilmeli; başarım eğrileri ve tablolar otomatik üretilmelidir. \\
+\midrule
+NFR-1 & Aktör propriyoseptif gözlemlere ek olarak gövde doğrusal hızını kullanmalı; yük bilgisi gibi ayrıcalıklı bilgi yalnızca kritiğe verilmelidir. \\
+NFR-2 & Tüm stratejiler aynı gözlem uzayı, ödül, ağ mimarisi ve eğitim bütçesiyle eğitilmelidir. \\
+NFR-3 & Deneyler sabit tohumlar, sürümlü yapılandırmalar ve kayıtlı ağırlıklarla tekrarlanabilir olmalıdır. \\
+NFR-4 & Eğitim tek bir tüketici GPU'sunda yapılabilmeli, gerekirse buluta taşınabilmelidir. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\needspace{14\baselineskip}
+Başarım Tablo~\ref{tab:metrikler}'teki metriklerle ölçülecektir. Bir deneme, belirli bir süre boyunca (kolay testte 10~s, zor testte 20~s) yürümektir; robotun düşmesi veya yükü düşürmesi denemeyi başarısız sayar. Her strateji iki tohumla eğitilmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Performans metrikleri.}
+\label{tab:metrikler}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
+\toprule
+Metrik & Tanım \\
+\midrule
+Görev başarı oranı & Düşmeden ve yük düşürmeden test süresi boyunca yürüyen denemelerin oranı \\
+Kritik yük eşiği & Başarı oranı--yük eğrisinde başarımın \%50'ye düştüğü yük \\
+Düşme / yük düşürme oranı & Düşme veya sürtünme koni ihlali yaşanan denemelerin oranı \\
+Hız takip hatası & Komut edilen ve gerçekleşen gövde hızı arasındaki karesel ortalama hata kökü (root mean square error, RMSE) (hesaplanmadı; yalnızca ortalama ileri hız raporlandı) \\
+Enerji tüketimi & $\int \sum_j |\tau_j \dot{q}_j|\,dt$ (eklem torku $\times$ eklem hızı) (hesaplanmadı) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Deney düzeni Şekil~\ref{fig:yuk_araliklari}'de gösterilmiştir. Dar ve geniş aralık stratejileri aralıktaki ayrık değerlerle eğitilecek; aradaki noktalar aralık içi görülmemiş, sınır dışındakiler aralık dışı test yükleri olacaktır. Tek değerle eğitilen yüksüz ve sabit yük stratejilerinde aralık içi koşul tanımlı değildir; zemin sürtünmesi testi dört stratejiye de uygulanacaktır. Sayısal değerler başlangıç değerleridir ve ön denemelere göre güncellenecektir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.66cm, y=0.72cm, font=\footnotesize]
+  \fill[gray!18] (10.4,0) rectangle (14.5,3.0);
+  \node[align=center, font=\scriptsize] at (12.45,2.45) {aralık dışı\\(ekstrapolasyon)};
+  \draw[-{Stealth}] (-0.3,0) -- (14.7,0);
+  \node at (7,-1.0) {Yük kütlesi (kg)};
+  \foreach \x in {0,2,4,6,8,10,12,14} {\draw (\x,0.08) -- (\x,-0.08) node[below] {\x};}
+  \node[anchor=east] at (-0.4,2.7) {Yüksüz};
+  \node[anchor=east] at (-0.4,2.0) {Sabit yük};
+  \node[anchor=east] at (-0.4,1.3) {Dar aralık};
+  \node[anchor=east] at (-0.4,0.6) {Geniş aralık};
+  \fill (0,2.7) circle (2.3pt);
+  \fill (5,2.0) circle (2.3pt);
+  \draw[thick] (3,1.3) -- (7,1.3);
+  \foreach \x in {3,5,7} {\fill (\x,1.3) circle (2.3pt);}
+  \foreach \x in {4,6} {\draw[thick, fill=white] (\x,1.3) circle (2.3pt);}
+  \draw[thick] (0,0.6) -- (10,0.6);
+  \foreach \x in {0,2.5,5,7.5,10} {\fill (\x,0.6) circle (2.3pt);}
+  \foreach \x in {1.25,3.75,6.25,8.75} {\draw[thick, fill=white] (\x,0.6) circle (2.3pt);}
+  \fill (0.3,3.6) circle (2.3pt); \node[anchor=west, font=\scriptsize] at (0.5,3.6) {eğitimde görülmüş};
+  \draw[thick, fill=white] (5.6,3.6) circle (2.3pt); \node[anchor=west, font=\scriptsize] at (5.8,3.6) {aralık içi görülmemiş};
+\end{tikzpicture}
+\caption[Eğitim stratejilerine göre yük değerleri ve test koşulları.]{Eğitim stratejilerine göre yük değerleri ve test koşulları. Ağırlık merkezi kayması için aynı yapı kullanılacaktır (dar $\pm3$~cm, geniş $\pm8$~cm, aralık dışı test $\pm12$~cm).}
+\label{fig:yuk_araliklari}
+\end{figure}
+
+\subsection{Fizibilite}
+\label{subsec:fizibilite}
+
+Proje tamamen simülasyonda ve açık kaynaklı yazılımlarla yürütüleceği için lisans veya ek donanım maliyeti öngörülmemektedir.
+
+\subsubsection{Yazılım Fizibilitesi}
+\label{subsubsec:yazilim_fizibilitesi}
+
+Gereken altyapı, G1 için hazır bir yürüme görevi sunan, binlerce ortamı GPU'da paralel çalıştıran ve yük kütlesi ile ağırlık merkezini kolayca rastgeleleştirebilen bir simülasyon ve eğitim çerçevesidir. Üç alternatif Tablo~\ref{tab:yazilim}'te karşılaştırılmıştır.
+
+\begin{table}[H]
+\centering
+\caption{Simülasyon ve eğitim çerçevelerinin karşılaştırılması.}
+\label{tab:yazilim}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Ölçüt & mjlab~\cite{zakka2026mjlab} & MuJoCo Playground~\cite{zakka2025playground} & Isaac Lab~\cite{mittal2023orbit} \\
+\midrule
+Fizik motoru & MuJoCo Warp (GPU) & MuJoCo MJX (GPU) & PhysX (Isaac Sim) \\
+RL / çerçeve & RSL-RL PPO, PyTorch & Brax PPO, JAX & RSL-RL, PyTorch \\
+Hazır G1 görevi & Hız takibi & Joystick ile yürüme & Hız takibi \\
+Yük rastgeleleştirme & Hazır (kütle, CoM, atalet) & Elle eklenmeli & Hazır \\
+Kaynak gereksinimi & Düşük & Düşük & Yüksek \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+mjlab seçilmiştir: Isaac Lab'in yönetici tabanlı tasarımını MuJoCo Warp~\cite{todorov2012mujoco} ile birleştiren hafif bir çerçevedir, G1 için hazır hız takibi görevi sunar ve kütle, ağırlık merkezi ile ataleti fiziksel olarak tutarlı biçimde birlikte rastgeleleştirebilir~\cite{zakka2026mjlab}. MuJoCo Playground, JAX tabanlı olması ve yük rastgeleleştirmesinin elle yazılması gerektiği için yedek seçenek olarak bırakılmış, Isaac Lab ise yüksek kaynak gereksinimi nedeniyle elenmiştir. Yazılım yığını Ubuntu, Python, mjlab, PyTorch, RSL-RL, TensorBoard, NumPy/Pandas/Matplotlib ve Git'ten oluşmaktadır; tümü açık kaynaklıdır.
+
+\subsubsection{Donanım Fizibilitesi}
+\label{subsubsec:donanim_fizibilitesi}
+
+Simülasyon GPU'da çalıştığı için CUDA (Compute Unified Device Architecture) destekli bir NVIDIA GPU temel gereksinimdir. Paralel ortam sayısı GPU belleğiyle sınırlıdır; ayrıca simülasyon ve analiz süreçleri için yeterli rastgele erişimli bellek (random access memory, RAM), bağımlılıklar ve eğitim kayıtları için de katı hal sürücüsü (solid-state drive, SSD) üzerinde boş alan gereklidir (Tablo~\ref{tab:donanim}).
+
+\begin{table}[H]
+\centering
+\caption{Donanım gereksinimleri ve geliştirme makinesi.}
+\label{tab:donanim}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Bileşen & Minimum & Önerilen & Geliştirme makinesi \\
+\midrule
+GPU & CUDA, 6~GB & CUDA, 12~GB ve üzeri & RTX 4050 Laptop, 6~GB \\
+İşlemci & 4 çekirdek & 8 çekirdek ve üzeri & Intel i5-13420H, 8 çekirdek \\
+Bellek (RAM) & 16~GB & 32~GB & 16~GB \\
+Depolama & 30~GB boş SSD & 100~GB boş SSD & SSD \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Geliştirme makinesi minimum gereksinimleri karşılamaktadır; NVIDIA sürücüsü kurulmuş ve gerekli depolama alanı ayrılmıştır. Eğitimler zaman bütçesi nedeniyle Google Colab Pro bulut ortamında (NVIDIA L4; üçüncü tohum için A100) yürütülmüş, yerel RTX 4050 değerlendirmeler için kullanılmıştır. % DÜZELTİLDİ
+
+\needspace{30\baselineskip}
+\subsubsection{Zaman Fizibilitesi (Gantt)}
+\label{subsubsec:zaman_fizibilitesi}
+
+Plan, 2026--2027 güz akademik takvimine göre hazırlanmıştır. Ara Rapor 1 teslimi 6 Kasım, Ara Rapor 2 teslimi 4 Aralık'tır; final teslim tarihi 28 Aralık 2026 15:10'dur % DÜZELTİLDİ. Ara Rapor 1'deki planda yüklü robot modelinin, değerlendirme modülünün ve ön eğitim denemelerinin Ara Rapor 2'ye kadar tamamlanması öngörülmüştü. Bu dönemde sistem tasarımı (Bölüm~\ref{sec:tasarim}) tamamlanmış, uygulama adımları ise planın gerisinde kalmıştır. Güncellenmiş plan Şekil~\ref{fig:gantt} ile gösterilmektedir. Gecikmenin final teslimini etkilememesi için eğitim aşaması kısaltılmış; eğitimler bulut GPU ortamında yürütülmüş, üçüncü tohum tamamlanamadığı için tohum sayısı ikiye indirilmiştir. % DÜZELTİLDİ
+
+\begin{figure}[H]
+\centering
+\resizebox{0.92\linewidth}{!}{%
+\begin{ganttchart}[
+    hgrid, vgrid,
+    x unit=0.62cm, y unit chart=0.5cm,
+    title height=1,
+    title label font=\small,
+    bar label font=\small,
+    milestone label font=\small\itshape,
+    bar/.append style={fill=gray!55},
+    bar height=0.6,
+    milestone/.append style={fill=black},
+    milestone height=0.6
+  ]{1}{17}
+  \gantttitle{Eyl.}{1} \gantttitle{Ekim}{4} \gantttitle{Kasım}{5} \gantttitle{Aralık}{4} \gantttitle{Ocak}{3} \\
+  \gantttitlelist{1,...,17}{1} \\
+  \ganttbar[bar/.append style={fill=gray!25}]{Konu belirleme ve Form-2}{1}{2} \\
+  \ganttbar[bar/.append style={fill=gray!25}]{Literatür taraması}{2}{6} \\
+  \ganttbar[bar/.append style={fill=gray!25}]{Ortam kurulumu ve G1 demosu}{6}{6} \\
+  \ganttmilestone{Ara Rapor 1}{6} \\
+  \ganttbar[bar/.append style={fill=gray!25}]{Sistem tasarımı}{7}{10} \\
+  \ganttmilestone{Ara Rapor 2}{10} \\
+  \ganttbar{Yüklü G1 ve sürtünme koni denetimi}{11}{11} \\
+  \ganttbar{Değerlendirme modülü}{11}{12} \\
+  \ganttbar{Ön eğitim ve ödül ayarı}{12}{12} \\
+  \ganttbar{Dört stratejinin eğitimi}{12}{14} \\
+  \ganttbar{Test koşullarında değerlendirme}{14}{15} \\
+  \ganttbar{Sonuçların analizi}{15}{16} \\
+  \ganttbar{Final raporu (tahmini)}{15}{17}
+\end{ganttchart}%
+}
+\caption[Projenin Gantt diyagramı.]{Projenin güncellenmiş Gantt diyagramı (Hafta 1: 28 Eylül 2026). Açık renkli çubuklar tamamlanan, koyu renkliler planlanan işlerdir.}
+\label{fig:gantt}
+\end{figure}
+
+% =====================================================================
+%   BÖLÜM-3: SİSTEM TASARIMI
+% =====================================================================
+\newpage
+\section{Sistem Tasarımı}
+\label{sec:tasarim}
+
+Bu bölümde deney düzeneğinin genel yapısı ve veri akışı, kullanılan materyaller ile simülasyonda üretilen veri ve test kümesi, son olarak da öğrenme algoritması, ödül fonksiyonu, yük modeli ve değerlendirme metriklerinin matematiksel tanımları sunulmaktadır. Tasarımda mjlab'ın Unitree G1 için sunduğu düz zeminde hız takibi görevi~\cite{zakka2026mjlab} temel alınmış, bu göreve yalnızca projenin bağımsız değişkeni olan yükü ve yük düşürme denetimini eklemek için gereken değişiklikler yapılmıştır.
+
+\subsection{Sistemin Genel Görünümü ve Önerilen Metot}
+\label{subsec:onerilen_metot}
+
+Önerilen metot iki aşamadan oluşmaktadır (Şekil~\ref{fig:blok}). Eğitim aşamasında deney yapılandırması, seçilen eğitim stratejisine göre her bölüm başında taşıma kutusunun kütlesini ve ağırlık merkezini belirler. GPU üzerinde paralel çalışan ortamlarda aktör ağı yalnızca propriyoseptif gözlemlerden eklem hedeflerini üretir; kritik ağı ise yük ve zemin bilgilerini de içeren ayrıcalıklı durumla değer kestirimi yapar. Toplanan deneyimlerle iki ağ PPO ile güncellenir. Değerlendirme aşamasında eğitilmiş politikanın yalnızca aktör ağı kullanılır ve politika, tüm stratejiler için ortak olan bir test kümesinde düz zeminde sabit hızlı yürüme senaryosuyla sınanır. % DÜZELTİLDİ Bu aşamanın çıktısı başarım eğrileri, kritik yük eşiği ve karşılaştırma tablolarıdır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  blk/.style={draw, rounded corners=2pt, align=center, execute at begin node=\hyphenpenalty10000\relax, minimum height=9mm, text width=#1, fill=white},
+  blk/.default=2.7cm,
+  arr/.style={-{Stealth}, thick}]
+  % eğitim
+  \node[blk=3.0cm, fill=gray!10] (cfg) at (0,-0.35) {Deney\\yapılandırması\\[2pt] strateji, yük\\örnekleyici, tohum};
+  \node[blk=3.5cm, fill=gray!10, minimum height=3.7cm] (env) at (4.7,-0.35) {mjlab ortamı\\[2pt] G1 + taşıma kutusu\\$N$ paralel ortam\\(MuJoCo Warp)};
+  \node[blk=2.9cm] (actor) at (10.6,1.15) {Aktör $\pi_\theta(a_t\mid o_t)$};
+  \node[blk=2.9cm] (critic) at (10.6,-0.35) {Kritik $V_\phi(s_t)$};
+  \node[blk=2.9cm] (ppo) at (10.6,-1.85) {PPO güncellemesi\\(RSL-RL)};
+  \draw[arr] (cfg) -- node[above, font=\scriptsize]{$m,\,\mathbf{c}$} (env);
+  \draw[arr] (env.east |- actor.west) -- node[below, font=\scriptsize]{$o_t$} (actor.west);
+  \draw[arr] (actor.north) -- ++(0,0.35) -| node[pos=0.25, above, font=\scriptsize]{$a_t$ (eklem hedefleri)} (env.north);
+  \draw[arr] (env.east |- critic.west) -- node[above, font=\scriptsize]{$s_t$ (ayrıcalıklı)} (critic.west);
+  \draw[arr] (env.east |- ppo.west) -- node[above, font=\scriptsize]{$r_t$, bölüm sonu} (ppo.west);
+  \draw[arr] (ppo.east) -- ++(0.35,0) |- (critic.east);
+  \draw[arr] (ppo.east) -- ++(0.35,0) |- (actor.east);
+  % değerlendirme
+  \node[blk=3.0cm, fill=gray!10] (pol) at (0,-4.0) {Eğitilmiş politika\\(yalnızca aktör)};
+  \node[blk=3.5cm] (eval) at (4.7,-4.0) {Değerlendirme modülü\\[2pt] test kümesi,\\yürüme senaryosu,\\sürtünme koni denetimi};
+  \node[blk=2.9cm] (out) at (10.6,-4.0) {Metrikler\\başarım eğrileri\\kritik yük eşiği};
+  \draw[arr, dashed] (ppo.south) -- ++(0,-0.4) -| node[pos=0.25, above, font=\scriptsize]{eğitim sonunda} (pol.north);
+  \draw[arr] (pol) -- (eval);
+  \draw[arr] (eval) -- (out);
+\end{tikzpicture}
+\caption[Sistemin blok diyagramı.]{Sistemin blok diyagramı. Üst kısım eğitim döngüsünü, alt kısım değerlendirme akışını göstermektedir ($m$: yük kütlesi, $\mathbf{c}$: ağırlık merkezi kayması).}
+\label{fig:blok}
+\end{figure}
+
+\subsubsection{Yük Düşürme Denetimi}
+ Taşıma kutusu robota fiziksel olarak sabitlendiği için gerçekte düşmez; kavramanın fiziksel sınırı, bağlantı noktasındaki kuvvetin sürtünme koni koşuluyla denetlenmesiyle temsil edilir (Alt Bölüm~\ref{subsec:kullanilan_yontemler}). Koşul belirli bir süre boyunca ihlal edildiğinde yük düşürülmüş sayılır ve bölüm sonlandırılır. Bu denetim eğitimde ve değerlendirmede aynı biçimde çalışır.
+
+\subsubsection{Değerlendirme Senaryosu}
+ Eğitimde politikalar, mjlab'ın hız takibi görevindeki gibi rastgele örneklenen hız komutlarıyla eğitilir; böylece genel bir yürüme yeteneği kazanırlar. Değerlendirmede ise tüm politikalar aynı, belirlenimci bir senaryoyla sınanır: düz zeminde sabit ileri hız komutuyla yürürler (kolay testte 0{,}5~m/s ve 10~s, zor testte 1{,}0~m/s ve 20~s). İstasyonlar arası tur ve $180^\circ$ dönüş uygulanmamıştır; yükle eğitilen politikalar yerinde dönemediği için senaryo bu biçimde sadeleştirilmiştir. % DÜZELTİLDİ
+
+\subsection{Materyal ve Veri Kümesi}
+\label{subsec:materyal_veri}
+
+Proje, hazır bir veri kümesi kullanmamaktadır. PPO, politikanın simülasyonla etkileşimi sırasında topladığı deneyimlerle öğrenir; dolayısıyla eğitim verisi, simülasyonda çevrimiçi olarak üretilir. Kullanılan materyaller Tablo~\ref{tab:materyal} ile özetlenmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Kullanılan materyaller ve simülasyon parametreleri.}
+\label{tab:materyal}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
+\toprule
+Materyal & Özellik \\
+\midrule
+Robot modeli & Unitree G1; 29 eylemli eklem, yaklaşık 33~kg; mjlab model kütüphanesindeki MuJoCo model biçimi (MuJoCo XML format, MJCF) dosyası \\
+Eyleyici modeli & Eklem düzeyinde PD konum kontrolü (doğal frekans 10~Hz, sönüm oranı 2; mjlab varsayılanı) \\
+Taşıma kutusu & $0{,}30\times0{,}25\times0{,}20$~m; gövdenin önünde, göğüs hizasında gövde bağlantısına sabit; kütle 0--14~kg, ağırlık merkezi kayması $\pm12$~cm aralığında ayarlanabilir; bağlantı noktasında kuvvet algılayıcısı \\
+Zemin & Düz düzlem; eğitimde ayak sürtünme katsayısı 0{,}3--1{,}2 aralığında rastgele (mjlab varsayılanı); testte tüm ayak temaslarında sürtünme katsayısı 1--0{,}05 aralığında taranır \\
+Simülasyon & MuJoCo Warp; fizik adımı 5~ms, kontrol frekansı 50~Hz (4 fizik adımında bir karar), eğitim bölümü 20~s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Yük Modeli}
+ Taşıma kutusu, robotun gövde bağlantısına sabitlenmiş ayrı bir gövde olarak modellenir. Kutunun kütlesi $m$ ve kutunun geometrik merkezine göre ağırlık merkezi kayması $\mathbf{c}=(c_x,c_y,0)$, her bölüm başında mjlab'ın olay yöneticisiyle atanır. Kütle değiştiğinde atalet tensörünün de buna uygun değişmesi gerektiğinden, kutunun ataleti homojen bir kutu varsayımıyla kütleyle orantılı olarak güncellenir; mjlab'ın yalnızca kütleyi değiştiren rastgeleleştirme işlevi bu durumda fiziksel olarak tutarsız sonuç verdiği için bu atama özel bir olay terimiyle yapılacaktır. Yüksüz koşulda kutu sahnede kalır ancak kütlesi sıfırdır; böylece tüm stratejilerde gözlem uzayı ve sahne aynı kalır. Kutunun robotla çarpışması kapatılır, yani kutu yalnızca kütle ve atalet etkisi yaratır; kollar politika tarafından kontrol edilmeye devam eder. Bu bir basitleştirmedir ve kavrama sırasında kolların fiziksel kısıtlanmasını içermez.
+
+\subsubsection{Eğitim Stratejileri}
+ Dört strateji, yalnızca bölüm başında yük parametrelerinin örneklendiği dağılımla birbirinden ayrılır (Tablo~\ref{tab:stratejiler}). Dar ve geniş aralık stratejilerinde değerler ayrık kümelerden eşit olasılıkla seçilir; böylece kümeler arasında kalan noktalar test için ``görülmemiş'' olarak ayrılabilir. Kütle ve ağırlık merkezinin $x$ ve $y$ bileşenleri birbirinden bağımsız örneklenir.
+
+\begin{table}[H]
+\centering
+\caption{Eğitim stratejilerine göre yük parametrelerinin örneklendiği kümeler.}
+\label{tab:stratejiler}
+\footnotesize
+\begin{tabular}{l l l}
+\toprule
+Strateji & Kütle $m$ (kg) & Ağırlık merkezi kayması $c_x,\,c_y$ (cm) \\
+\midrule
+Yüksüz & $\{0\}$ & -- \\
+Sabit tek yük & $\{5\}$ & $\{0\}$ \\
+Dar aralık & $\{3,\,5,\,7\}$ & $\{-3,\,0,\,3\}$ \\
+Geniş aralık & $\{0,\,2{,}5,\,5,\,7{,}5,\,10\}$ & $\{-8,\,-4,\,0,\,4,\,8\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Üretilen Veri ve Ön İşleme}
+ Her PPO iterasyonunda $N$ paralel ortamın her birinden 24 adım, yani toplam $24N$ geçiş toplanır. Paralel ortam sayısı $N=4096$, iterasyon sayısı 3000'dir ve dört stratejide aynıdır; iterasyon sayısı eğitim süresi bütçesine göre seçilmiş olup mjlab'ın bu görev için varsayılan değerinden (30000) küçüktür. % DÜZELTİLDİ Gözlemler, aktör ve kritik için ayrı tutulan, eğitim sırasında güncellenen ortalama ve varyans değerleriyle normalleştirilir. Aktör gözlemlerine mjlab'ın varsayılan düzgün dağılımlı algılayıcı gürültüsü eklenir; eklem kodlayıcı sapması ve robota 1--3~s aralıklarla uygulanan rastgele itmeler de varsayılan haliyle korunur. Bu bozucular dört stratejide aynıdır, dolayısıyla stratejiler arasındaki tek fark yük dağılımıdır. Eğitim kayıtları TensorBoard ile tutulur ve model ağırlıkları 50 iterasyonda bir kaydedilir.
+
+\subsubsection{Test Kümesi}
+ Tüm stratejiler Tablo~\ref{tab:test_kumesi} ile verilen ortak test noktalarında değerlendirilir. Her test noktası, her stratejiye göre ayrıca sınıflandırılır: noktanın değeri stratejinin eğitim kümesindeyse ``görülmüş'', eğitim kümesinin en küçük ve en büyük değeri arasında olup kümede yoksa ``aralık içi görülmemiş'', bu aralığın dışındaysa ``aralık dışı'' sayılır. Bu tanım Şekil~\ref{fig:yuk_araliklari} ile tutarlıdır. Her test noktası için 100 değerlendirme bölümü (sürtünme taramasında 50) paralel olarak çalıştırılır ve her strateji iki farklı tohumla eğitilir; sonuçlar tohumlar üzerinden ortalama ve standart sapma olarak raporlanır.
+
+\begin{table}[H]
+\centering
+\caption{Tüm stratejiler için ortak test kümesi.}
+\label{tab:test_kumesi}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
+\toprule
+Tarama & Test noktaları \\
+\midrule
+Kütle taraması & $m\in\{0;\,2{,}5;\,5;\,7{,}5;\,10;\,12;\,14\}$~kg, $\mathbf{c}=\mathbf{0}$ \\
+Ağırlık merkezi taraması & $m=5$~kg; $c_x$ veya $c_y\in\{0,\,\pm8,\,\pm12\}$~cm (eksenler ayrı ayrı) \\
+Zemin sürtünmesi testi & Tüm ayak--zemin temaslarında sürtünme katsayısı $\mu\in\{1;\,0{,}6;\,0{,}3;\,0{,}15;\,0{,}1;\,0{,}05\}$ (eğitim aralığı 0{,}3--1{,}2); $m\in\{0,\,5,\,10\}$~kg \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+MuJoCo'da iki geometri arasındaki temasın sürtünme katsayısı varsayılan olarak iki geometrinin katsayılarından büyük olanıyla belirlenir. Ayak geometrilerinin önceliği zeminin önceliğinden yüksek olduğundan temas sürtünmesi ayak geometrisinin katsayısıyla belirlenir; sürtünme testinde bu katsayı doğrudan atanmıştır. Ara Rapor 2'deki 1~m'lik düşük sürtünmeli bölge uygulanmamış, test tüm zemine uygulanmıştır. % DÜZELTİLDİ
+
+\subsection{Kullanılan Yöntemler}
+\label{subsec:kullanilan_yontemler}
+
+Bu alt bölümde öğrenme probleminin tanımı, kullanılan pekiştirmeli öğrenme algoritması, ödül fonksiyonu ve sonlandırma koşulları, yük düşürme için kullanılan sürtünme koni koşulu ve değerlendirme metriklerinin matematiksel tanımları sırasıyla açıklanmaktadır. PPO ve asimetrik aktör-kritik gibi literatürde yerleşik yöntemler kısaca özetlenmiş, projeye özgü yük modeli ve yük düşürme denetimi ise daha ayrıntılı verilmiştir.
+
+\subsubsection{Problem Tanımı}
+
+Görev, kısmi gözlemlenebilir bir Markov karar süreci olarak ele alınır. Her kontrol adımında aktör ağı gözlem $o_t$'ye göre eylem $a_t\sim\pi_\theta(\cdot\mid o_t)$ üretir, ortam ödül $r_t$ ile karşılık verir. Amaç, beklenen indirimli toplam ödülü $J(\theta)=\mathbb{E}\big[\sum_{t}\gamma^t r_t\big]$ en büyük yapan politikayı bulmaktır. Eylem, eklem başına konum hedefi olarak yorumlanır:
+\begin{equation}
+q^{\mathrm{hedef}}_j = q^{0}_j + k_j\, a_{t,j}, \qquad k_j = 0{,}25\,\frac{\tau^{\max}_j}{K_{p,j}},
+\end{equation}
+burada $q^0_j$ varsayılan eklem konumu, $\tau^{\max}_j$ eyleyici tork sınırı, $K_{p,j}$ ise PD kontrolcüsünün oransal kazancıdır (mjlab'ın G1 için kullandığı ölçekleme). Gözlem uzayları Tablo~\ref{tab:gozlem} ile verilmiştir. mjlab'ın varsayılan görevinde aktör gözleminde yer alan gövde doğrusal hızı, gerçek robotta doğrudan ölçülemediği ve proje yalnızca propriyoseptif gözlem kullandığı için aktörden çıkarılmış, yalnızca kritiğe verilmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Aktör ve kritik ağlarının gözlemleri.}
+\label{tab:gozlem}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.6cm}}
+\toprule
+Ağ & Gözlem terimi & Boyut \\
+\midrule
+Aktör ($o_t$) & Gövde doğrusal hızı & 3 \\
+ & Gövde açısal hızı (IMU) & 3 \\
+ & Gövde çerçevesinde yerçekimi yönü & 3 \\
+ & Eklem konumları (varsayılana göre) ve eklem hızları & $29+29$ \\
+ & Önceki eylem & 29 \\
+ & Hız komutu $(v_x,\,v_y,\,\omega_z)$ & 3 \\
+ & \textit{Toplam} & \textit{99} \\
+\midrule
+Kritik ($s_t$) & Aktör gözlemleri (gürültüsüz) & 99 \\
+ & Ayak temas durumu, temas kuvvetleri, havada kalma süresi ve ayak yüksekliği (mjlab varsayılanı) & -- \\
+ & Yük kütlesi ve ağırlık merkezi kayması & $1+3$ \\
+ & Ayak--zemin sürtünme katsayısı & 1 \\
+ & Kutu bağlantı noktasındaki kuvvet & 3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Öğrenme Algoritması}
+
+Politika, PPO algoritmasıyla~\cite{schulman2017ppo} eğitilir. Olasılık oranı $\rho_t(\theta)=\pi_\theta(a_t\mid o_t)/\pi_{\theta_{\mathrm{eski}}}(a_t\mid o_t)$ olmak üzere aktör, kırpılmış amaç fonksiyonunu en büyük yapacak şekilde güncellenir:
+\begin{equation}
+L^{\mathrm{CLIP}}(\theta)=\hat{\mathbb{E}}_t\Big[\min\big(\rho_t(\theta)\hat{A}_t,\ \mathrm{clip}(\rho_t(\theta),1-\epsilon,1+\epsilon)\,\hat{A}_t\big)\Big].
+\end{equation}
+Avantaj kestirimi $\hat{A}_t$ için genelleştirilmiş avantaj kestirimi (generalized advantage estimation, GAE)~\cite{schulman2016gae} kullanılır:
+\begin{equation}
+\hat{A}_t=\sum_{l\geq 0}(\gamma\lambda)^l\,\delta_{t+l},\qquad \delta_t=r_t+\gamma V_\phi(s_{t+1})-V_\phi(s_t).
+\end{equation}
+\needspace{24\baselineskip}
+Asimetrik aktör-kritik yapısı~\cite{pinto2018asymmetric} gereği değer fonksiyonu $V_\phi$ ayrıcalıklı durum $s_t$ ile hesaplanır, aktör ise yalnızca $o_t$ kullanır. Böylece kritik, yükün kütlesini ve bağlantı kuvvetini bilerek daha doğru avantaj kestirimi yapar; aktör ise yük bilgisine erişmez; yükün etkisini gövde hızı ve propriyoseptif gözlemlerden dolaylı olarak çıkarmak zorundadır. Toplam kayıp $L=-L^{\mathrm{CLIP}}+c_v L^{V}-c_e\,\mathcal{H}[\pi_\theta]$ biçimindedir; $L^V$ kırpılmış değer kaybını, $\mathcal{H}$ ise politika entropisini gösterir. Ağ mimarisi ve hiperparametreler, mjlab'ın G1 hız takibi görevindeki varsayılan değerlerle başlatılacak ve dört stratejide aynı tutulacaktır (Tablo~\ref{tab:hiperparametre}). Aktör ve kritik ağları, üstel doğrusal birim (exponential linear unit, ELU) etkinleştirme fonksiyonlu çok katmanlı algılayıcılardır (multilayer perceptron, MLP). Öğrenme oranı, ardışık politikalar arasındaki Kullback--Leibler ıraksaması (Kullback--Leibler divergence, KL) hedef değerin üstüne çıktığında azaltılan, altında kaldığında artırılan uyarlamalı bir çizelgeyle ayarlanır.
+
+\begin{table}[H]
+\centering
+\caption{Ağ mimarisi ve PPO hiperparametreleri (mjlab G1 varsayılanları).}
+\label{tab:hiperparametre}
+\footnotesize
+\begin{tabular}{l l @{\hspace{1.2cm}} l l}
+\toprule
+Parametre & Değer & Parametre & Değer \\
+\midrule
+Aktör / kritik gizli katmanları & 512--256--128 & Kırpma $\epsilon$ & 0{,}2 \\
+Etkinleştirme fonksiyonu & ELU & Entropi katsayısı $c_e$ & 0{,}01 \\
+Başlangıç eylem standart sapması & 1{,}0 & Değer kaybı katsayısı $c_v$ & 1{,}0 \\
+Ortam başına adım (iterasyon) & 24 & İndirim $\gamma$ / GAE $\lambda$ & 0{,}99 / 0{,}95 \\
+Öğrenme dönemi / mini yığın & 5 / 4 & Öğrenme oranı & $10^{-3}$ (uyarlamalı) \\
+Hedef KL ıraksaması & 0{,}01 & En büyük gradyan normu & 1{,}0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\needspace{36\baselineskip}
+\subsubsection{Ödül Fonksiyonu ve Sonlandırma Koşulları}
+
+Ödül, mjlab'ın G1 hız takibi görevindeki terimlerin ağırlıklı toplamıdır; bu terimlere yalnızca bir sonlanma cezası (düşme ve yük düşürme için) eklenmiştir (Tablo~\ref{tab:odul}). Hız takibi terimleri üstel çekirdek biçimindedir; örneğin doğrusal hız takibi için
+\begin{equation}
+r^{v}_t=\exp\!\Big(-\tfrac{\lVert \mathbf{v}^{\mathrm{kom}}_{xy}-\mathbf{v}_{xy}\rVert^2+v_z^2}{\sigma^2}\Big),\qquad \sigma^2=0{,}25.
+\end{equation}
+Varsayılan görevdeki hız komutu müfredatı (komut aralığının eğitim boyunca 3~m/s'ye kadar genişletilmesi) yük taşıma için uygun olmadığından kapatılacak; ileri hız komutu $[-1,1]$~m/s, yanal hız komutu $[-0{,}5,\,0{,}5]$~m/s, dönme hızı komutu $[-0{,}5,\,0{,}5]$~rad/s aralığında örneklenecektir.
+
+\begin{table}[H]
+\centering
+\caption{Ödül terimleri ve ağırlıkları.}
+\label{tab:odul}
+\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X r}
+\toprule
+Terim & Açıklama & Ağırlık \\
+\midrule
+Doğrusal hız takibi & Komut edilen ve gerçekleşen gövde hızı farkı (üstel çekirdek) & 2{,}0 \\
+Açısal hız takibi & Komut edilen dönme hızı veya yönelim farkı (üstel çekirdek) & 2{,}0 \\
+Dik duruş & Gövdenin dik konumdan sapması (üstel çekirdek) & 1{,}0 \\
+Duruş biçimi & Eklemlerin hıza bağlı referans duruştan sapması & 1{,}0 \\
+Gövde açısal hızı & Gövde açısal hızının büyüklüğü & $-0{,}05$ \\
+Açısal momentum & Robotun toplam açısal momentumu & $-0{,}02$ \\
+Eklem sınırları & Eklem konum sınırlarına yaklaşma & $-1{,}0$ \\
+Eylem değişimi & Ardışık eylemler arasındaki farkın karesi & $-0{,}1$ \\
+Ayak yüksekliği ve salınım & Salınım fazında hedef ayak yüksekliğinden sapma & $-2{,}0$ / $-0{,}25$ \\
+Ayak kayması & Temas halindeki ayağın yatay hızı & $-0{,}1$ \\
+Yumuşak basma & Ayak temas kuvvetinin büyüklüğü & $-10^{-5}$ \\
+Öz çarpışma & Robot parçaları arasındaki çarpışma & $-1{,}0$ \\
+\textit{Sonlanma cezası (eklenen)} & \textit{Düşme veya yük düşürme (sürtünme koni ihlali) ile sonlanan bölümde olay başına ceza} & \textit{$-200$ ($\times\Delta t$: olay başına $-4$)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bir bölüm üç koşuldan biriyle sonlanır: gövde eğiminin $70^\circ$'yi aşması (düşme; mjlab varsayılanı), yük düşürme ve zaman aşımı. Değerlendirmede düşme için ek olarak gövde yüksekliğinin 0{,}4~m'nin altına inmesi de kullanılacaktır.
+
+\subsubsection{Sürtünme Koni Koşulu}
+
+Kutunun, gövdeye bağlı bir taşıma yüzeyi üzerinde durduğu ve bu yüzeyle sürtünme yoluyla tutulduğu varsayılır. Bağlantı noktasındaki kuvvet algılayıcısının ölçtüğü kuvvet, taşıma yüzeyinin çerçevesinde normal bileşen $f_n$ ve teğetsel bileşen $\mathbf{f}_t$ olarak ayrılır. Yükün kaymaması için Coulomb sürtünme koni koşulunun sağlanması gerekir:
+\begin{equation}
+f_n > 0 \qquad \text{ve} \qquad \lVert \mathbf{f}_t \rVert \leq \mu_k\, f_n ,
+\end{equation}
+burada $\mu_k$ kavrama sürtünme katsayısıdır ve başlangıçta $\mu_k=0{,}6$ alınacaktır. Ölçüm gürültüsüne ve anlık çarpma kuvvetlerine karşı, koşulun ardışık beş kontrol adımı (0{,}1~s) boyunca ihlal edilmesi yük düşürme olarak sayılır. Bu modelde yükün devrilmesine yol açabilecek momentler dikkate alınmamaktadır; bu bir basitleştirmedir. Koşul yalnızca $m>0$ olduğunda denetlenir.
+
+\subsubsection{Değerlendirme Metrikleri}
+
+Bir test noktasında $E$ bölüm çalıştırılır. Görev başarı oranı, düşmeden ve yükü düşürmeden test süresi boyunca yürüyen bölümlerin oranıdır: $S(m)=E_{\mathrm{başarılı}}/E$. Kritik yük eşiği $m^{*}$, başarı oranı eğrisinin ilk kez 0{,}5'in altına indiği komşu iki test noktası $m_i$ ve $m_{i+1}$ arasında doğrusal ara değerlemeyle bulunur:
+\begin{equation}
+m^{*}=m_i+\frac{S(m_i)-0{,}5}{S(m_i)-S(m_{i+1})}\,(m_{i+1}-m_i).
+\end{equation}
+Hız takip hatası, bölüm boyunca komut edilen ve gerçekleşen yatay gövde hızları arasındaki karesel ortalama hata kökü olarak hesaplanır:
+\begin{equation}
+e_v=\sqrt{\frac{1}{T}\sum_{t=1}^{T}\lVert \mathbf{v}^{\mathrm{kom}}_{xy,t}-\mathbf{v}_{xy,t}\rVert^2 }.
+\end{equation}
+Enerji tüketimi, eklem torkları ile eklem hızlarının çarpımlarının mutlak değerlerinin toplamıdır ve yürünen yola bölünerek metre başına enerji olarak raporlanır:
+\begin{equation}
+\mathcal{E}=\frac{1}{d}\sum_{t}\sum_{j=1}^{29}\lvert \tau_{j,t}\,\dot{q}_{j,t}\rvert\,\Delta t .
+\end{equation}
+Düşme ve yük düşürme oranları, ilgili sonlandırma koşuluyla biten bölümlerin oranıdır. Başarı oranı ve kritik yük eşiği test noktası ve strateji başına, iki tohum üzerinden ortalama ve standart sapma olarak raporlanmıştır. Hız takip hatası (RMSE) ve enerji tüketimi hesaplanmamış, yalnızca ortalama ileri hız raporlanmıştır. % DÜZELTİLDİ
+
+% =====================================================================
+%   KAYNAKÇA
+% =====================================================================
+\input{BULGULAR_ISKELET}
+
+\clearpage % bekleyen tablo ve şekilleri kaynakçadan önce yerleştirir
+\renewcommand{\refname}{Kaynakça}
+\bibliographystyle{unsrtnat}
+\bibliography{kaynaklar}
+
+\clearpage
+\section*{Ekler}
+\addcontentsline{toc}{section}{Ekler}
+Çalışmanın kaynak kodu GitHub deposunda, tanıtım videosu ise aşağıdaki bağlantıda yer almaktadır. % DOLDUR: bağlantıları yaz
+\begin{itemize}
+\item GitHub deposu: \url{https://github.com/KULLANICI_ADI/carrygen} % DOLDUR
+\item Video: \url{https://VIDEO_BAGLANTISI} % DOLDUR (QR kod posterde)
+\end{itemize}
+
+
+\end{document}

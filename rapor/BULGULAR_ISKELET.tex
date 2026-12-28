@@ -1,0 +1,121 @@
+% BULGULAR_ISKELET.tex -- Bölüm 4 ve 5. TASLAK: yapay zekâ tarafından yazılmıştır, yazar yeniden yazacaktır.
+% Her alt bölümün başında "% TASLAK" işareti vardır. Sayılar tablolardan (results/rapor) alınmıştır.
+
+\section{Deneysel Sonuçlar}
+\label{sec:sonuclar}
+
+Bu bölümde dört eğitim stratejisinin eğitimde görülmüş ve görülmemiş yüklerdeki başarımı, ilgili araştırma sorularına göre ayrılarak raporlanmaktadır.
+
+\subsection{Deney Düzeni ve Metrikler}
+\label{subsec:duzen}
+% TASLAK
+Dört strateji (yüksüz, sabit 5~kg, dar 3--7~kg, geniş 0--10~kg) aynı ödül, ağ mimarisi ve eğitim bütçesiyle, her biri iki farklı tohumla 3000 PPO iterasyonu boyunca eğitilmiştir; eğitimde 4096 paralel ortam kullanılmıştır. Robot, kutu hariç yaklaşık 33{,}3~kg kütleli ve 29 eklemli (12 bacak, 14 kol, 3 bel) Unitree G1'dir; taşıma kutusu gövdeye rijit bağlıdır ve ellerle kavranmamaktadır (Şekil~\ref{fig:g1_model}). Eklemler, Tablo~\ref{tab:pd}'deki PD kazançlarıyla konum denetimli olarak sürülür.
+
+Değerlendirmede her politika sabit bir ileri hız komutuyla yürütülür: kolay testte 0{,}5~m/s ve 10~s, zor testte 1{,}0~m/s ve 20~s. Her test, robotlara 1--3~s aralıklarla rastgele itme uygulanan (itmeli) ve uygulanmayan (itmesiz) iki modda çalıştırılır ve her koşulda 100 robot kullanılır (sürtünme taramasında 50). Bir bölümde robot düşmez (gövde eğimi $70^\circ$'yi aşmaz) ve yük düşürme denetimi tetiklenmezse bölüm başarılıdır; raporlanan değer, başarılı bölümlerin yüzdesi olan hayatta kalma oranıdır. Tablolardaki $\pm$ değeri, iki tohum arasındaki popülasyon standart sapmasıdır; iki tohumla bu değer yalnızca tohumlar arası değişkenliğin kaba bir göstergesidir. Kritik yük eşiği $m^*$, Alt Bölüm~3.3.5'te tanımlandığı gibi hayatta kalma oranının ilk kez \%50'nin altına indiği kütledir.
+
+Test kütleleri 0; 2{,}5; 5; 7{,}5; 10; 12 ve 14~kg'dır. Hiçbir stratejinin eğitim kümesi 10~kg'ın üstünü içermediğinden 12 ve 14~kg her strateji için aralık dışıdır. Bu kütle ızgarası eğitim aralıklarının içine düşen görülmemiş bir nokta içermediğinden, test noktaları yalnızca ``görülmüş'' veya ``aralık dışı'' olarak sınıflanabilmiştir.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=6cm]{gorsel/g1_on.png}\hfill
+\includegraphics[height=6cm]{gorsel/g1_yan.png}
+\caption{Unitree G1 robotunun eğitimdeki başlangıç duruşunda önden ve yandan görünümü; taşıma kutusu gövdeye rijit bağlıdır.}
+\label{fig:g1_model}
+\end{figure}
+\input{tex/tablo_pd.tex}
+
+\subsection{AS1: Yüksüz Politikanın Kritik Yük Eşiği}
+\label{subsec:as1}
+% TASLAK
+Tablo~\ref{tab:mkritik}, kritik yük eşiğini göstermektedir. Eğitimde yük görmeyen politikanın eşiği kolay testte 3{,}8~kg (itmeli 3{,}7~kg), zor testte 2{,}4~kg (itmeli 1{,}5~kg) olarak bulunmuştur; hız komutu, test süresi ve itmeler arttıkça eşik düşmektedir. Politika 5~kg'da kolay testte yalnızca \%4, zor testte \%0 başarıya ulaşmıştır (Tablo~\ref{tab:kutle_kolay} ve~\ref{tab:kutle_zor}). 2{,}5~kg'da iki tohum birbirinden belirgin biçimde ayrışmıştır (zor testte $47\pm28$), bu nedenle eşiğin kesin değeri tohuma duyarlıdır ve güvenilir ifade, geçişin 2{,}5--5~kg arasında gerçekleştiğidir. Sabit politikanın eşiği 10{,}9--12{,}2~kg arasındadır; dar ve geniş politikalar için eşik, test aralığı (14~kg) içinde bulunamamıştır.
+\input{tex/tablo_kritik_esik.tex}
+
+\subsection{AS2: Eğitim Yük Dağılımının Kütle Genellemesine Etkisi}
+\label{subsec:as2_kutle}
+% TASLAK
+Tablo~\ref{tab:kutle_kolay} ve~\ref{tab:kutle_zor} itmesiz, Tablo~\ref{tab:kutle_kolay_itmeli} ve~\ref{tab:kutle_zor_itmeli} itmeli kütle taramasının sonuçlarını, Şekil~\ref{fig:kutle_kolay} ve~\ref{fig:kutle_zor} ise aynı sonuçların eğrilerini vermektedir. Sabit, dar ve geniş politikalar eğitim kümelerinin içinde ve 10~kg'a kadar hemen her koşulda \%100 başarıya ulaşmıştır. Fark, eğitim aralığının dışında ortaya çıkar. Sabit politika zor testte 10~kg'da \%95'te kalmış, 12~kg'da \%2'ye ve 14~kg'da \%0'a düşmüştür; kolay testte 12~kg'da \%54'tür. Dar politika 12~kg'da \%99--100 başarıyı korumuş, 14~kg'da kolay testte \%70, zor testte \%70 (itmeli: \%64 ve \%62) düzeyine inmiştir. Geniş politika her iki testte ve her iki modda 14~kg'a kadar \%100'e yakın kalmıştır. Böylece aralık dışı yüklerde başarım sıralaması geniş $>$ dar $>$ sabit $>$ yüksüz olmuştur ve itmeler bu sıralamayı değiştirmemiştir. Geniş politikanın kütle sınırı test aralığının dışında kaldığı için üst sınırı bu çalışmada belirlenememiştir.
+
+\input{tex/tablo_kutle_kolay.tex}
+\input{tex/tablo_kutle_zor.tex}
+\input{tex/tablo_kutle_kolay_itmeli.tex}
+\input{tex/tablo_kutle_zor_itmeli.tex}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{rapor_png/kutle_kolay.png}
+\caption{Kolay testte (0,5~m/s, 10~s) yük kütlesine göre hayatta kalma oranı; sol itmesiz, sağ itmeli mod. Gri bölge eğitimde görülen en büyük kütlenin üstündedir.}
+\label{fig:kutle_kolay}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{rapor_png/kutle_zor.png}
+\caption{Zor testte (1,0~m/s, 20~s) yük kütlesine göre hayatta kalma oranı; sol itmesiz, sağ itmeli mod. Hata çubukları iki tohum arasındaki standart sapmayı gösterir.}
+\label{fig:kutle_zor}
+\end{figure}
+
+\subsection{AS2: Ağırlık Merkezi Kayması}
+\label{subsec:as2_agm}
+% TASLAK
+Tablo~\ref{tab:agm_kolay} ve~\ref{tab:agm_zor}, 5~kg'lık yükün ağırlık merkezi ileri ($c_x$) veya yana ($c_y$) $\pm8$ ve $\pm12$~cm kaydırıldığındaki sonuçları vermektedir. Sabit, dar ve geniş politikalar tüm kaymalarda, her iki testte ve her iki modda \%100 hayatta kalmıştır; eğitimde yalnızca merkezlenmiş kutu gören sabit politika da buna dahildir. Dolayısıyla bu test aralığında ağırlık merkezi çeşitliliği stratejileri ayırt etmemiştir. Yüksüz politika $c_x=+0{,}08$ ve $+0{,}12$~m ile tüm $c_y$ değerlerinde başarısız olmuş, yük gövdeye yaklaştığında ($c_x=-0{,}12$) ise kolay testte \%100, zor testte \%96 başarı göstermiştir. Ancak yüksüz politika ofsetsiz 5~kg'ı zaten taşıyamadığından (kolay testte \%4), bu sonuçlar kütle etkisinden ayrıştırılamaz. Negatif $c_x$'te başarının artması, yük kolunun kısalmasıyla uyumludur; bu yorum ayrıca sınanmamıştır.
+\input{tex/tablo_agirlik_merkezi_kolay.tex}
+\input{tex/tablo_agirlik_merkezi_zor.tex}
+
+\subsection{Dönüş Yeteneği}
+\label{subsec:donus}
+% TASLAK
+Ara Rapor 2'deki istasyon turu senaryosu yerinde $180^\circ$ dönüş gerektirdiğinden, politikaların dönüş yeteneği ayrıca ölçülmüştür. Tablo~\ref{tab:donus}, komut edilen 0{,}5 ve 1{,}0~rad/s dönüş hızına karşılık ölçülen hızı vermektedir (her satır 32 robotun ortalamasıdır; tohum başına tek ölçümdür). Yüksüz politika yürürken komutun neredeyse tamamını (0{,}45--0{,}47~rad/s), yerinde dönerken 0{,}35~rad/s'yi, 1{,}0~rad/s komutunda 0{,}86~rad/s'yi izlemiştir. Sabit politika yürürken 0{,}21--0{,}23, yerinde 0{,}09 rad/s; dar politika 0{,}02--0{,}11; geniş politika ise tüm koşullarda 0{,}18~rad/s'yi aşmayan değerler vermiştir. Dönüş yeteneği böylece yüksüz $>$ sabit $>$ dar $\gtrsim$ geniş sırasıyla azalmıştır.
+
+Bu sonucun sebebi iki ek ölçümle daraltılmıştır. Geniş politika kutusuz (0~kg) ölçüldüğünde, yani yük düşürme denetimi devre dışıyken, yine dönmemiştir; dolayısıyla test anındaki kutu veya denetim sebep değildir. Sabit politika her bölümde kutu ve denetimle eğitildiği hâlde kısmen dönmektedir; dolayısıyla denetimin varlığı tek başına dönmeyi engellememektedir. Sıralamanın eğitim görevinin zorluğuyla (Bölüm~\ref{subsec:as2_kutle}) aynı yönde olması, dönüşün 3000 iterasyonluk bütçede ileri yürümeden sonra öğrenildiği varsayımıyla uyumludur; bu varsayım doğrulanmamıştır. Geniş politikaya dönüş ödülünün çekirdek genişliğini ($0{,}707 \rightarrow 0{,}25$) daralttığımız ve komut aralığını $\pm1{,}0$~rad/s'ye çıkardığımız üç ince ayar varyantı (700 iterasyon) dönmeyi öğretmemiştir; bu pilotlar sınırlı bir hiperparametre denemesidir. Dönüş yapılamadığı için değerlendirme, düz ileri yürüme testleriyle yapılmıştır.
+\input{tex/tablo_donus.tex}
+
+\subsection{AS3: Zemin Sürtünmesine Dayanıklılık}
+\label{subsec:as3}
+% TASLAK
+Eğitimde ayak sürtünme katsayısı 0{,}3--1{,}2 aralığında rastgele seçilmiştir. MuJoCo'da ayak geometrilerinin önceliği zeminden yüksek olduğundan temas sürtünmesi ayağın katsayısıyla belirlenir; bu nedenle testte tüm ayak temaslarının katsayısı $\mu \in \{1; 0{,}6; 0{,}3; 0{,}15; 0{,}1; 0{,}05\}$ olarak ayarlanmıştır. Bu, Ara Rapor 2'deki 1~m'lik düşük sürtünmeli bölgenin yerine uygulanan basitleştirilmiş bir testtir ve koşul başına 50 robotla yapılmıştır. Tablo~\ref{tab:surtunme_v05} ve~\ref{tab:surtunme_v10} sonuçları, Şekil~\ref{fig:surtunme_v05} ve~\ref{fig:surtunme_v10} eğrileri vermektedir.
+
+Eğitim aralığında ($\mu\ge0{,}3$) yük taşıyabilen politikalar 0 ve 5~kg'da \%100 başarılıdır; tek istisna, 1{,}0~m/s ve 10~kg'da $\mu=0{,}3$ olan sabit politikadır (\%57). Eğitim aralığının altına inildiğinde ($\mu=0{,}15$) başarım düşmektedir: 1{,}0~m/s komutunda 0~kg'da dar politika \%100, sabit \%64, geniş \%37, yüksüz \%21 başarı göstermiş; 5~kg'da sabit \%45, dar \%38, geniş \%18 olmuş; 10~kg'da hepsi \%0'a inmiştir. 0{,}5~m/s'de $\mu=0{,}15$ ve 10~kg'da geniş \%90, dar \%72, sabit \%12'dir. $\mu=0{,}1$'de 1{,}0~m/s komutunda hemen tüm koşullarda başarım çökmüş (yalnızca dar politika 0~kg'da \%48), 0{,}5~m/s'de ise 0 ve 5~kg'da \%54--100 arasında kalmıştır. $\mu=0{,}05$'te 1{,}0~m/s'de tüm politikalar başarısız olmuş, 0{,}5~m/s'de yalnızca dar politika 0~kg'da \%71'e ulaşmış, diğer koşullarda başarım \%6'nın altında kalmıştır. Stratejilerin sıralaması koşula göre değişmektedir (1{,}0~m/s ve 0~kg'da dar geniş'ten, 0{,}5~m/s ve 10~kg'da geniş dar'dan iyidir); dolayısıyla yük çeşitliliğinin sürtünme dayanıklılığını tutarlı biçimde artırdığı söylenemez.
+\input{tex/tablo_surtunme_v0.5.tex}
+\input{tex/tablo_surtunme_v1.0.tex}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{rapor_png/surtunme_v0.5.png}
+\caption{Ayak sürtünme katsayısına göre hayatta kalma oranı, komut 0,5~m/s (0, 5 ve 10~kg yük; 50 robot).}
+\label{fig:surtunme_v05}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{rapor_png/surtunme_v1.0.png}
+\caption{Ayak sürtünme katsayısına göre hayatta kalma oranı, komut 1,0~m/s (0, 5 ve 10~kg yük; 50 robot).}
+\label{fig:surtunme_v10}
+\end{figure}
+
+\subsection{Hız Takibi}
+\label{subsec:hiz}
+% TASLAK
+Tablo~\ref{tab:hiz}, hayatta kalma oranı en az \%50 olan koşullarda ölçülen ortalama ileri hızı vermektedir. Yüksüz ve geniş politikalar 0~kg'da komutu yakından izler (0{,}45 ve 0{,}43~m/s; zor testte 0{,}95~m/s). Eğitimde 0~kg görmeyen sabit politika yüksüz kutuda komutun çok altında yürür (kolay testte 0{,}19, zor testte 0{,}58~m/s); dar politika ara bir değerdedir (0{,}31 ve 0{,}78~m/s). Yük arttıkça dar ve geniş politikaların hızı hafifçe düşer (zor testte 14~kg'da sırasıyla 0{,}84 ve 0{,}87~m/s). Hız takip hatası (RMSE) ve enerji tüketimi bu çalışmada hesaplanmamıştır.
+\input{tex/tablo_hiz_takibi.tex}
+
+\section{Sonuç ve Tartışma}
+\label{sec:sonuc}
+
+Bu bölümde bulgular özetlenmekte, Ara Rapor 2'deki taahhütlerle gerçekleşenler karşılaştırılmakta ve çalışmanın sınırlılıkları ile olası devamı tartışılmaktadır.
+
+\subsection{Bulguların Özeti}
+% TASLAK
+Eğitim yük aralığı genişledikçe aralık dışı kütlelere genelleme artmıştır: 14~kg'da hayatta kalma oranı geniş stratejide \%100, dar stratejide yaklaşık \%70, sabit ve yüksüz stratejilerde \%0'dır. Yüksüz politikanın kritik yük eşiği 1{,}5--3{,}8~kg, sabit politikanınki 10{,}9--12{,}2~kg'dır; dar ve geniş politikalar için eşik 14~kg'ın ötesindedir (AS1, AS2). Ağırlık merkezi $\pm12$~cm'e kadar kaydırıldığında yük görmüş üç strateji de etkilenmemiştir; bu test aralığı stratejileri ayırt etmemiştir. Yükle eğitilen politikalar yerinde dönememekte, yüksüz politika dönebilmektedir; eğitim görevi zorlaştıkça dönüş yeteneği azalmıştır. Zemin sürtünmesi eğitim aralığının altına indiğinde (AS3) başarım düşmüş ve stratejiler arasında tutarlı bir üstünlük gözlenmemiştir. Üç araştırma sorusu yanıtlanmış, ancak AS3 basitleştirilmiş biçimde ve ara rapordaki üç tohum yerine iki tohumla ele alınmıştır.
+
+\subsection{Ara Rapor 2'den Sapmalar}
+\label{subsec:sapmalar}
+% TASLAK
+Tablo~\ref{tab:sapmalar}, Ara Rapor 2'deki taahhütler ile gerçekleşen durumu karşılaştırmaktadır. En önemli sapma, A--B--A istasyon turunun uygulanmamasıdır: yükle eğitilen politikalar dönemediği için değerlendirme düz yürüme testleriyle yapılmıştır. Aktörün gözlemine gövde doğrusal hızı eklenmiştir; ilk denemede hız olmadan yürüme 270 iterasyon içinde görülmemiş, bu denemenin devamı ve özgün tasarımın uzun eğitimi sınanmamıştır. Ceza, ilk denemede politikanın yük düşürme cezasından kaçınmak için hızla düşmeyi öğrenmesi üzerine düşmeyi de kapsayacak biçimde genişletilmiştir. Üçüncü tohum, eğitim süresi bütçesi nedeniyle değerlendirmeye alınmamıştır.
+\clearpage
+\input{tex/tablo_sapmalar.tex}
+
+\subsection{Sınırlılıklar}
+\label{subsec:sinirlar}
+% TASLAK
+Çalışmanın sonuçları şu sınırlılıklar altında yorumlanmalıdır. Tüm deneyler simülasyonda, düz zeminde yapılmış, kutu robota rijit bağlanmış ve kavrama modellenmemiştir. Her politika mjlab'ın varsayılan 30000 iterasyonu yerine 3000 iterasyonla ve iki tohumla eğitilmiş; $\pm$ değerleri bu nedenle zayıf bir değişkenlik göstergesidir. Kütle ızgarası ince değildir ve eğitim aralıklarının içinde görülmemiş nokta içermez. Ağırlık merkezi testi stratejileri ayırt edememiştir. Sürtünme testi tüm ayak temasında uygulanmış, koşul başına 50 robotla yapılmıştır. Dönüş ölçümleri tohum başına tek koşuya dayanır ve dönüş eksikliğinin nedeni doğrulanmamıştır. Hız takip hatası ve enerji tüketimi hesaplanmamıştır.
+
+\subsection{Gelecek Çalışma}
+\label{subsec:gelecek}
+% TASLAK
+Daha uzun eğitimin (örneğin mjlab'ın varsayılan 30000 iterasyonu) yükle eğitilen politikalara dönüşü öğretip öğretmediği sınanmalıdır; bu mümkün olursa Ara Rapor 2'deki istasyon turu uygulanabilir. Daha fazla tohum, daha ince bir kütle ızgarası (eğitim aralıkları içinde görülmemiş noktalar dahil) ve daha büyük ağırlık merkezi kaymaları stratejileri daha net ayırabilir. Sürtünme testi, ara raporda tanımlanan 1~m'lik düşük sürtünmeli bölgeyle genişletilebilir. Son olarak yükün robot tarafından gerçekten kavranması ve gerçek robot üzerinde doğrulama, bu çalışmanın bulgularının geçerliliğini sınayacak doğal adımlardır.

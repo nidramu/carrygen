@@ -1,0 +1,79 @@
+{
+ "n_seed": {
+  "none": [
+   1,
+   2
+  ],
+  "fixed": [
+   1,
+   2
+  ],
+  "narrow": [
+   1,
+   2
+  ],
+  "wide": [
+   1,
+   2
+  ]
+ },
+ "kolay": {
+  "m_kritik_nopush": {
+   "none": 3.78,
+   "fixed": 12.17,
+   "narrow": null,
+   "wide": null
+  },
+  "m_kritik_push": {
+   "none": 3.67,
+   "fixed": 11.62,
+   "narrow": null,
+   "wide": null
+  }
+ },
+ "zor": {
+  "m_kritik_nopush": {
+   "none": 2.36,
+   "fixed": 10.97,
+   "narrow": null,
+   "wide": null
+  },
+  "m_kritik_push": {
+   "none": 1.48,
+   "fixed": 10.95,
+   "narrow": null,
+   "wide": null
+  }
+ },
+ "donus_satir_sayisi": 35,
+ "bolum_basina_robot": 100,
+ "n_tohum_ozet": [
+  2
+ ],
+ "surtunme": {
+  "mu_degerleri": [
+   1.0,
+   0.6,
+   0.3,
+   0.15,
+   0.1,
+   0.05
+  ],
+  "eksik_hucre": 0,
+  "toplam_hucre": 144,
+  "n_tohum": {
+   "none": [
+    2
+   ],
+   "fixed": [
+    2
+   ],
+   "narrow": [
+    2
+   ],
+   "wide": [
+    2
+   ]
+  }
+ }
+}
